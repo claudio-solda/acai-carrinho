@@ -1,5 +1,5 @@
-const C='carrinho-karen-v2';
-const A=['./','index.html','manifest.json','icon-192.png','icon-512.png','carrinho.jpg'];
+const C='carrinho-karen-v3';
+const A=['./','index.html','manifest.json','carrinho-icone-192.png','carrinho-icone-512.png','carrinho.jpg'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(A)));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))));self.clients.claim()});
 self.addEventListener('fetch',e=>{
