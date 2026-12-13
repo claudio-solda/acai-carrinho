@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Carrinho da Karen</title>
+<meta name="theme-color" content="#3b1445">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<meta property="og:title" content="Açaí da Karen - Carrinho da praia">
+<meta property="og:description" content="Monte seu açaí e entre na fila pelo celular.">
+<meta property="og:image" content="https://claudio-solda.github.io/acai-carrinho/carrinho.jpg">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{--roxo:#3b1445;--roxo2:#6b2d7a;--lilas:#f1e6f6;--amarelo:#f6c21a;--verde:#2f9e44;--texto:#2a1230;--verm:#c92a2a}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--lilas);color:var(--texto);padding-bottom:30px}
+h1,h3,.tit,.preco{font-family:'Baloo 2',system-ui,sans-serif;margin:0}
+header{background:var(--roxo);color:#fff;padding:16px;text-align:center;border-bottom:5px solid var(--amarelo)}
+header h1{font-size:2rem;color:var(--amarelo);line-height:1.1}
+header p{margin:4px 0 10px;font-size:.9rem;opacity:.85}
+#aviso{background:var(--verm);color:#fff;text-align:center;padding:10px;font-weight:700;display:none}
+nav{display:flex;position:sticky;top:0;z-index:5;background:var(--roxo2)}
+nav button{flex:1;padding:13px 4px;border:0;background:none;color:#fff;font:600 1rem 'Baloo 2',sans-serif;cursor:pointer;border-bottom:4px solid transparent}
+nav button.on{border-bottom-color:var(--amarelo);background:rgba(255,255,255,.12)}
+main{max-width:640px;margin:0 auto;padding:14px}
+section{display:none}section.on{display:block}
+.card{background:#fff;border-radius:14px;padding:14px;margin-bottom:14px;box-shadow:0 2px 6px rgba(59,20,69,.12)}
+.card h3{font-size:1.2rem;color:var(--roxo);margin-bottom:8px}
+.tams{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.tam{border:2px solid var(--roxo2);border-radius:12px;padding:10px 4px;text-align:center;background:#fff;color:var(--texto);font:inherit;cursor:pointer}
+.tam b{display:block;font:800 1.05rem 'Baloo 2',sans-serif}
+.tam.on{background:var(--roxo);color:#fff;border-color:var(--roxo)}.tam.on b{color:var(--amarelo)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:2px solid var(--roxo2);border-radius:99px;padding:7px 14px;background:#fff;color:var(--texto);font:inherit;cursor:pointer}
+.chip.on{background:var(--roxo2);color:#fff}.chip.on::before{content:"✓ "}
+.lin{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--lilas)}
+.lin:first-of-type{border-top:0}
+.step{display:flex;align-items:center;gap:10px}
+.step button{width:38px;height:38px;border-radius:50%;border:0;background:var(--amarelo);color:var(--roxo);font:800 1.3rem 'Baloo 2',sans-serif;cursor:pointer}
+.step span{min-width:20px;text-align:center;font-weight:700}
+.btn{display:block;width:100%;padding:14px;border:0;border-radius:12px;background:var(--amarelo);color:var(--roxo);font:800 1.1rem 'Baloo 2',sans-serif;cursor:pointer}
+.btn.ok{background:var(--verde);color:#fff}.btn.sec{background:#fff;color:var(--roxo);border:2px solid var(--roxo2)}.btn.red{background:var(--verm);color:#fff}
+.btn.peq{display:inline-block;width:auto;padding:8px 14px;font-size:.95rem}
+.btn:disabled{opacity:.5}
+input,select{width:100%;padding:11px;border:2px solid #d4bfdc;border-radius:10px;font:inherit;margin-bottom:8px;background:#fff;color:var(--texto)}
+label{font-size:.85rem;font-weight:600;color:var(--roxo2)}
+.preco{font-size:1.2rem;color:var(--roxo)}
+.item{padding:10px 0;border-top:1px solid var(--lilas)}.item small{display:block;color:#6b5a72}
+.x{background:none;border:0;color:var(--verm);font-size:1.3rem;cursor:pointer}
+.total{display:flex;justify-content:space-between;align-items:center;font:800 1.4rem 'Baloo 2',sans-serif;color:var(--roxo);padding:10px 0}
+.erro{color:var(--verm);font-weight:600;min-height:1.2em}
+.meu{background:var(--roxo);color:#fff;text-align:center}
+.meu .senha{font:800 3.4rem 'Baloo 2',sans-serif;color:var(--amarelo);line-height:1}
+.meu .st{font:600 1.15rem 'Baloo 2',sans-serif;margin:6px 0}
+.ped{border-left:8px solid var(--roxo2)}
+.ped.novo{border-left-color:var(--amarelo)}.ped.fazendo{border-left-color:var(--roxo2)}.ped.pronto{border-left-color:var(--verde)}
+.ped .n{font:800 1.5rem 'Baloo 2',sans-serif;color:var(--roxo)}
+.acoes{display:flex;gap:8px;margin-top:10px}.acoes .btn{padding:12px}
+.kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:14px}
+.kpi{background:var(--roxo);color:#fff;border-radius:12px;padding:10px 6px;text-align:center}
+.kpi b{display:block;font:800 1.2rem 'Baloo 2',sans-serif;color:var(--amarelo)}.kpi small{font-size:.75rem}
+.vazio{text-align:center;color:#6b5a72;padding:16px 4px}
+:focus-visible{outline:3px solid var(--amarelo);outline-offset:2px}
+.banner{display:block;width:100%;height:210px;object-fit:cover;object-position:center 35%;border-bottom:5px solid var(--amarelo)}
+</style>
+</head>
+<body>
+<header>
+  <h1>Açaí da Karen</h1>
+  <p>Carrinho da praia · faça seu pedido e entre na fila</p>
+  <button class="btn peq" onclick="compartilhar()">Compartilhar cardápio</button>
+</header>
+<img class="banner" src="carrinho.jpg" alt="Carrinho do Açaí da Karen com Nutella, morangos e banana">
+<div id="aviso"></div>
+<nav>
+  <button id="t-pedido" class="on" onclick="aba('pedido')">Pedido</button>
+  <button id="t-painel" onclick="aba('painel')">Painel da Karen</button>
+</nav>
+<main>
+<section id="pedido" class="on">
+  <div id="meu"></div>
+  <div class="card"><h3>1. Tamanho</h3><div class="tams" id="tams"></div></div>
+  <div class="card"><h3>2. Ingredientes</h3><div class="chips" id="ing"></div></div>
+  <div class="card"><h3>3. Coberturas</h3><div class="chips" id="cob"></div></div>
+  <div class="card"><h3>4. Frutas</h3><div class="chips" id="fru"></div></div>
+  <div class="card"><h3>5. Colheres extras</h3>
+    <div class="lin"><div>Nutella<br><small>R$ 5,00 a colher</small></div><div class="step"><button onclick="col('nut',-1)" aria-label="Menos Nutella">−</button><span id="nut">0</span><button onclick="col('nut',1)" aria-label="Mais Nutella">+</button></div></div>
+    <div class="lin"><div>Ovomaltine<br><small>R$ 5,00 a colher</small></div><div class="step"><button onclick="col('ovo',-1)" aria-label="Menos Ovomaltine">−</button><span id="ovo">0</span><button onclick="col('ovo',1)" aria-label="Mais Ovomaltine">+</button></div></div>
+  </div>
+  <div class="card"><div class="lin"><span>Este açaí</span><span class="preco" id="precoAtual">R$ 0,00</span></div>
+    <button class="btn" onclick="addItem()">Adicionar ao pedido</button></div>
+
+  <div class="card" id="carrinhoCard" style="display:none"><h3>Seu pedido</h3><div id="carrinho"></div>
+    <div class="total"><span>Total</span><span id="totalPed">R$ 0,00</span></div>
+    <label for="nome">Seu nome</label><input id="nome" autocomplete="given-name" maxlength="40">
+    <label for="local">Onde você está? (nº do guarda-sol ou referência)</label><input id="local" maxlength="60" placeholder="Ex.: guarda-sol azul perto do quiosque">
+    <label for="pag">Pagamento</label>
+    <select id="pag" onchange="pagMudou()"><option>Pix</option><option>Cartão</option><option>Dinheiro</option></select>
+    <div id="pagInfo"></div>
+    <div class="erro" id="erroPed"></div>
+    <button class="btn ok" id="btnEnviar" onclick="fazerPedido()">Fazer pedido e entrar na fila</button>
+    <div id="plano-b"></div>
+  </div>
+  <div class="card" style="text-align:center">Aceitamos Pix, cartão e dinheiro.</div>
+</section>
+
+<section id="painel"><div id="painelConteudo"></div></section>
+</main>
+
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import {initializeFirestore,collection,doc,query,where,onSnapshot,runTransaction,updateDoc,setDoc,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+const firebaseConfig={apiKey:"AIzaSyCmYL4ziraz-kJvHlgftx1Amt09AAU3NR0",authDomain:"acai-karen-praia.firebaseapp.com",projectId:"acai-karen-praia",storageBucket:"acai-karen-praia.firebasestorage.app",messagingSenderId:"503570911898",appId:"1:503570911898:web:e03b269cd06f7471548523"};
+const db=initializeFirestore(initializeApp(firebaseConfig),{experimentalAutoDetectLongPolling:true});
+
+const WA='5513981784141',PIX='13981784141',EXTRA=5;
+const LINK='https://claudio-solda.github.io/acai-carrinho/';
+const TAM=[['Tigela P',20],['Tigela M',25],['Tigela G',30],['Copo 400 ml',20],['Copo 500 ml',25],['Copo 700 ml',40]];
+const ING=['Leite Ninho','Sucrilhos',"M&M's",'Granola','Paçoca','Choco Ball'];
+const COB=['Chocolate','Leite condensado','Mel','Morango'];
+const FRU=['Banana','Morango'];
+
+const ld=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}};
+const sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const R=n=>'R$ '+Number(n).toFixed(2).replace('.',',');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const hoje=()=>new Date().toLocaleDateString('sv-SE');
+const $=id=>document.getElementById(id);
+
+let cur={tam:0,ing:[],cob:[],fru:[],nut:0,ovo:0},cart=[],pedidos=[],aberto=true,liberado=false,primeiro=true;
+let meu=ld('meu',null);if(meu&&meu.dia!==hoje())meu=null;
+
+/* ---------- montar pedido ---------- */
+function desenha(){
+  $('tams').innerHTML=TAM.map((t,i)=>`<button class="tam ${cur.tam===i?'on':''}" onclick="cur.tam=${i};desenha()">${t[0]}<b>${R(t[1])}</b></button>`).join('');
+  [['ing',ING],['cob',COB],['fru',FRU]].forEach(([k,l])=>{
+    $(k).innerHTML=l.map(n=>`<button class="chip ${cur[k].includes(n)?'on':''}" onclick="tg('${k}','${n.replace(/'/g,"\\'")}')">${esc(n)}</button>`).join('');
+  });
+  $('nut').textContent=cur.nut;$('ovo').textContent=cur.ovo;
+  $('precoAtual').textContent=R(precoCur());
+}
+const precoCur=()=>TAM[cur.tam][1]+(cur.nut+cur.ovo)*EXTRA;
+const tg=(k,n)=>{const a=cur[k],i=a.indexOf(n);i>=0?a.splice(i,1):a.push(n);desenha()};
+const col=(k,d)=>{cur[k]=Math.max(0,cur[k]+d);desenha()};
+function descItem(it){
+  const p=[];
+  if(it.ing.length)p.push(it.ing.join(', '));
+  if(it.cob.length)p.push('Cobertura: '+it.cob.join(', '));
+  if(it.fru.length)p.push('Frutas: '+it.fru.join(', '));
+  if(it.nut)p.push('Nutella x'+it.nut);
+  if(it.ovo)p.push('Ovomaltine x'+it.ovo);
+  return p.join(' | ')||'Sem adicionais';
+}
+function addItem(){
+  cart.push({nome:TAM[cur.tam][0],preco:precoCur(),ing:[...cur.ing],cob:[...cur.cob],fru:[...cur.fru],nut:cur.nut,ovo:cur.ovo});
+  cur={tam:cur.tam,ing:[],cob:[],fru:[],nut:0,ovo:0};
+  desenha();mostraCarrinho();$('carrinhoCard').scrollIntoView({behavior:'smooth'});
+}
+const totalCart=()=>cart.reduce((s,i)=>s+i.preco,0);
+function mostraCarrinho(){
+  $('carrinhoCard').style.display=cart.length?'block':'none';
+  $('carrinho').innerHTML=cart.map((it,i)=>`<div class="item lin"><div><b>${esc(it.nome)}</b> — ${R(it.preco)}<small>${esc(descItem(it))}</small></div><button class="x" onclick="cart.splice(${i},1);mostraCarrinho()" aria-label="Remover">✕</button></div>`).join('');
+  $('totalPed').textContent=R(totalCart());
+  pagMudou();
+}
+function pagMudou(){
+  const p=$('pag').value,box=$('pagInfo');
+  if(p==='Dinheiro'){
+    if($('troco')){calcTroco();return}
+    box.innerHTML='<label for="troco">Vai pagar com quanto? (para levarmos o troco)</label><input id="troco" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Ex.: 100" oninput="calcTroco()"><div id="trocoInfo" class="preco" style="margin-bottom:8px"></div>';
+  }else if(p==='Pix'){
+    box.innerHTML='<div class="card" style="background:var(--lilas);box-shadow:none"><b>Chave Pix (telefone)</b><div class="preco">13 98178-4141</div><button class="btn peq" onclick="copiaPix(this)">Copiar chave Pix</button><p style="margin:8px 0 0;font-size:.9rem">Faça o Pix de '+R(totalCart())+' e mostre o comprovante no carrinho.</p></div>';
+  }else box.innerHTML='';
+}
+function calcTroco(){
+  const t=$('troco'),i=$('trocoInfo');if(!t)return;
+  const v=parseFloat(t.value),tot=totalCart();
+  i.textContent=!v?'':(v>=tot?'Troco: '+R(v-tot):'Falta '+R(tot-v));
+}
+function copiaPix(b){
+  const m=()=>prompt('Copie a chave Pix:',PIX);
+  if(navigator.clipboard)navigator.clipboard.writeText(PIX).then(()=>{b.textContent='Chave copiada!'}).catch(m);else m();
+}
+function compartilhar(){
+  const txt='Açaí da Karen, carrinho da praia: monte seu açaí e entre na fila pelo celular. ';
+  if(navigator.share)navigator.share({title:'Açaí da Karen',text:txt,url:LINK}).catch(()=>{});
+  else window.open('https://wa.me/?text='+encodeURIComponent(txt+LINK),'_blank');
+}
+
+/* ---------- enviar pedido ---------- */
+function dadosPedido(){
+  const pag=$('pag').value,t=pag==='Dinheiro'&&$('troco')?parseFloat($('troco').value):0;
+  return {nome:$('nome').value.trim(),local:$('local').value.trim(),pag,troco:t||null,total:totalCart()};
+}
+async function fazerPedido(){
+  const d=dadosPedido(),erro=$('erroPed');
+  $('plano-b').innerHTML='';
+  if(!aberto){erro.textContent='O carrinho está pausado no momento. Tente de novo daqui a pouco.';return}
+  if(!d.nome){erro.textContent='Escreva seu nome para entrar na fila.';$('nome').focus();return}
+  if(d.troco&&d.troco<d.total){erro.textContent='O valor que você vai pagar é menor que o total do pedido.';$('troco').focus();return}
+  erro.textContent='';
+  const btn=$('btnEnviar');btn.disabled=true;btn.textContent='Enviando...';
+  const dia=hoje();
+  try{
+    const res=await Promise.race([
+      runTransaction(db,async t=>{
+        const cref=doc(db,'contadores',dia),s=await t.get(cref);
+        const n=s.exists()?s.data().n+1:1;
+        t.set(cref,{n});
+        const pref=doc(collection(db,'pedidos'));
+        t.set(pref,{nome:d.nome,local:d.local,itens:cart.map(i=>({nome:i.nome,preco:i.preco,desc:descItem(i)})),total:d.total,pag:d.pag,troco:d.troco,senha:n,status:'novo',dia,criado:serverTimestamp(),atualizado:serverTimestamp()});
+        return {id:pref.id,senha:n};
+      }),
+      new Promise((_,rej)=>setTimeout(()=>rej(new Error('tempo')),12000))
+    ]);
+    meu={id:res.id,dia};sv('meu',meu);
+    cart=[];mostraCarrinho();desenhaMeu();
+    $('meu').scrollIntoView({behavior:'smooth'});
+  }catch(e){
+    erro.textContent='Não consegui enviar (sinal fraco?). Tente de novo ou mande pelo WhatsApp.';
+    $('plano-b').innerHTML='<button class="btn sec" style="margin-top:8px" onclick="zap()">Enviar pelo WhatsApp</button>';
+  }
+  btn.disabled=false;btn.textContent='Fazer pedido e entrar na fila';
+}
+function zap(){
+  const d=dadosPedido();
+  let m='Olá! Pedido do carrinho da praia:\n\n';
+  cart.forEach((it,i)=>{m+=`${i+1}) ${it.nome} — ${R(it.preco)}\n   ${descItem(it)}\n`});
+  m+=`\nTotal: ${R(d.total)}\nNome: ${d.nome||'(sem nome)'}\nOnde estou: ${d.local||'-'}\nPagamento: ${d.pag}`;
+  if(d.pag==='Dinheiro'&&d.troco)m+=`. Vou pagar com ${R(d.troco)} (troco ${R(d.troco-d.total)})`;
+  window.open('https://wa.me/'+WA+'?text='+encodeURIComponent(m),'_blank');
+}
+
+/* ---------- minha fila ---------- */
+const ST={novo:'Na fila',fazendo:'Estamos preparando',pronto:'Pronto! Pode retirar',entregue:'Entregue',cancelado:'Cancelado'};
+function desenhaMeu(){
+  const box=$('meu'),p=meu&&pedidos.find(x=>x.id===meu.id);
+  if(!p){box.innerHTML='';return}
+  const frente=pedidos.filter(x=>['novo','fazendo'].includes(x.status)&&x.senha<p.senha).length;
+  let msg=ST[p.status];
+  if(p.status==='novo')msg=frente?`Faltam ${frente} pedido${frente>1?'s':''} na sua frente`:'Você é o próximo!';
+  if(p.status==='fazendo')msg='Estamos preparando o seu açaí 🍇';
+  if(p.status==='pronto')msg='Pronto! Pode retirar no carrinho ✅';
+  if(p.status==='entregue')msg='Entregue. Bom proveito!';
+  if(p.status==='cancelado')msg='Pedido cancelado. Fale com a Karen.';
+  const fim=['entregue','cancelado'].includes(p.status);
+  box.innerHTML=`<div class="card meu"><div>Sua senha</div><div class="senha">#${p.senha}</div><div class="st">${esc(msg)}</div><div>${esc(p.nome)} · ${R(p.total)} · ${esc(p.pag)}</div>${fim?'<button class="btn" style="margin-top:10px" onclick="novoPedido()">Fazer outro pedido</button>':''}</div>`;
+}
+function novoPedido(){meu=null;sv('meu',null);desenhaMeu()}
+
+/* ---------- painel da Karen ---------- */
+function aba(n){
+  ['pedido','painel'].forEach(x=>{$(x).classList.toggle('on',x===n);$('t-'+x).classList.toggle('on',x===n)});
+  if(n==='painel')desenhaPainel();
+}
+function desenhaPainel(){
+  const box=$('painelConteudo');
+  if(!$('painel').classList.contains('on')&&!liberado)return;
+  if(!liberado){
+    box.innerHTML='<div class="card"><h3>Área da Karen</h3><label for="pin">Digite a senha</label><input id="pin" type="password" inputmode="numeric" autocomplete="off"><div class="erro" id="e-pin"></div><button class="btn" onclick="entrar()">Entrar</button></div>';
+    return;
+  }
+  const fila=pedidos.filter(p=>['novo','fazendo','pronto'].includes(p.status)).sort((a,b)=>a.senha-b.senha);
+  const ent=pedidos.filter(p=>p.status==='entregue');
+  const soma=f=>ent.filter(f).reduce((s,p)=>s+p.total,0);
+  box.innerHTML=`
+  <button class="btn ${aberto?'sec':'ok'}" style="margin-bottom:14px" onclick="alternaAberto()">${aberto?'Pausar pedidos':'Reabrir pedidos'}</button>
+  <div class="kpis"><div class="kpi"><small>Vendido hoje (${ent.length})</small><b>${R(soma(()=>true))}</b></div><div class="kpi"><small>Na fila agora</small><b>${fila.length}</b></div><div class="kpi"><small>Pix</small><b>${R(soma(p=>p.pag==='Pix'))}</b></div><div class="kpi"><small>Cartão</small><b>${R(soma(p=>p.pag==='Cartão'))}</b></div><div class="kpi"><small>Dinheiro</small><b>${R(soma(p=>p.pag==='Dinheiro'))}</b></div></div>
+  <h3 class="tit" style="color:var(--roxo);margin:0 0 8px">Fila (por ordem de chegada)</h3>
+  ${fila.length?fila.map(cardPedido).join(''):'<div class="card vazio">Nenhum pedido na fila.</div>'}
+  <button class="btn sec peq" onclick="trocaSenha()">Trocar senha</button>`;
+}
+function cardPedido(p){
+  const proximo={novo:['fazendo','Fazendo'],fazendo:['pronto','Pronto'],pronto:['entregue','Entregue']}[p.status];
+  const pg=p.pag+(p.pag==='Dinheiro'&&p.troco?` · paga com ${R(p.troco)}, troco ${R(p.troco-p.total)}`:'');
+  return `<div class="card ped ${p.status}"><div class="lin" style="border:0;padding:0"><span class="n">#${p.senha} ${esc(p.nome)}</span><span class="preco">${R(p.total)}</span></div>
+  ${p.local?`<div>📍 ${esc(p.local)}</div>`:''}
+  ${(p.itens||[]).map(i=>`<div class="item"><b>${esc(i.nome)}</b><small>${esc(i.desc)}</small></div>`).join('')}
+  <div style="margin-top:6px"><b>${esc(pg)}</b> · <small>${ST[p.status]}</small></div>
+  <div class="acoes"><button class="btn ok" onclick="muda('${p.id}','${proximo[0]}')">${proximo[1]}</button><button class="btn red" style="width:auto" onclick="cancela('${p.id}')">Cancelar</button></div></div>`;
+}
+const muda=(id,status)=>updateDoc(doc(db,'pedidos',id),{status,atualizado:serverTimestamp()}).catch(()=>alert('Sem sinal agora. Tente de novo.'));
+const cancela=id=>{if(confirm('Cancelar este pedido?'))muda(id,'cancelado')};
+const alternaAberto=()=>setDoc(doc(db,'config','loja'),{aberto:!aberto}).catch(()=>alert('Sem sinal agora. Tente de novo.'));
+function entrar(){
+  if($('pin').value===ld('pin','1234')){liberado=true;bip(true);desenhaPainel()}
+  else $('e-pin').textContent='Senha incorreta. Tente de novo.';
+}
+function trocaSenha(){
+  const n=prompt('Digite a nova senha (só números):');
+  if(n&&/^\d{4,}$/.test(n)){sv('pin',n);alert('Senha trocada.')}else if(n!==null)alert('Use pelo menos 4 números.');
+}
+function bip(mudo){
+  try{
+    if(!mudo){const c=new (window.AudioContext||window.webkitAudioContext)(),o=c.createOscillator();o.connect(c.destination);o.frequency.value=880;o.start();setTimeout(()=>{o.stop();c.close()},350)}
+    navigator.vibrate&&navigator.vibrate([200,100,200]);
+  }catch(e){}
+}
+
+/* ---------- tempo real ---------- */
+function avisa(t){const a=$('aviso');a.textContent=t||'';a.style.display=t?'block':'none'}
+onSnapshot(query(collection(db,'pedidos'),where('dia','==',hoje())),s=>{
+  const novos=s.docChanges().filter(c=>c.type==='added'&&c.doc.data().status==='novo');
+  pedidos=s.docs.map(d=>({id:d.id,...d.data()}));
+  if(primeiro)primeiro=false;else if(novos.length&&liberado)bip();
+  desenhaMeu();desenhaPainel();
+},()=>avisa('Sem conexão com a fila. Se o pedido não enviar, use o botão do WhatsApp.'));
+onSnapshot(doc(db,'config','loja'),s=>{
+  aberto=s.exists()?s.data().aberto!==false:true;
+  avisa(aberto?'':'Carrinho pausado no momento. Volte daqui a pouco!');
+  desenhaPainel();
+},()=>{});
+
+Object.assign(window,{cur,cart,desenha,tg,col,addItem,mostraCarrinho,pagMudou,calcTroco,copiaPix,compartilhar,fazerPedido,zap,novoPedido,aba,entrar,trocaSenha,muda,cancela,alternaAberto});
+Object.defineProperty(window,'cur',{get:()=>cur,set:v=>{cur=v}});
+Object.defineProperty(window,'cart',{get:()=>cart,set:v=>{cart=v}});
+desenha();desenhaMeu();
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+</script>
+</body>
+</html>
