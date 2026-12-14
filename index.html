@@ -131,6 +131,7 @@ const hoje=()=>new Date().toLocaleDateString('sv-SE');
 const $=id=>document.getElementById(id);
 
 let cur={tam:0,ing:[],cob:[],fru:[],nut:0,ovo:0},cart=[],pedidos=[],aberto=true,liberado=false,primeiro=true;
+let zeroEm=ld('zeroEm',0);
 let meu=ld('meu',null);if(meu&&meu.dia!==hoje())meu=null;
 
 /* ---------- montar pedido ---------- */
@@ -264,11 +265,14 @@ function desenhaPainel(){
     return;
   }
   const fila=pedidos.filter(p=>['novo','fazendo','pronto'].includes(p.status)).sort((a,b)=>a.senha-b.senha);
-  const ent=pedidos.filter(p=>p.status==='entregue');
+  const quando=p=>p.atualizado&&p.atualizado.toMillis?p.atualizado.toMillis():Date.now();
+  const ent=pedidos.filter(p=>p.status==='entregue'&&quando(p)>zeroEm);
   const soma=f=>ent.filter(f).reduce((s,p)=>s+p.total,0);
   box.innerHTML=`
   <button class="btn ${aberto?'sec':'ok'}" style="margin-bottom:14px" onclick="alternaAberto()">${aberto?'Pausar pedidos':'Reabrir pedidos'}</button>
   <div class="kpis"><div class="kpi"><small>Vendido hoje (${ent.length})</small><b>${R(soma(()=>true))}</b></div><div class="kpi"><small>Na fila agora</small><b>${fila.length}</b></div><div class="kpi"><small>Pix</small><b>${R(soma(p=>p.pag==='Pix'))}</b></div><div class="kpi"><small>Cartão</small><b>${R(soma(p=>p.pag==='Cartão'))}</b></div><div class="kpi"><small>Dinheiro</small><b>${R(soma(p=>p.pag==='Dinheiro'))}</b></div></div>
+  <button class="btn red" style="margin-bottom:6px" onclick="zerarCaixa()">Zerar caixa (Pix, cartão e dinheiro)</button>
+  ${zeroEm?`<div style="margin-bottom:14px;font-size:.9rem">Caixa zerado às ${new Date(zeroEm).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}. <a href="#" onclick="desfazerZero();return false" style="color:var(--roxo2);font-weight:700">Desfazer</a></div>`:'<div style="margin-bottom:14px"></div>'}
   <h3 class="tit" style="color:var(--roxo);margin:0 0 8px">Fila (por ordem de chegada)</h3>
   ${fila.length?fila.map(cardPedido).join(''):'<div class="card vazio">Nenhum pedido na fila.</div>'}
   <button class="btn sec peq" onclick="trocaSenha()">Trocar senha</button>`;
@@ -285,6 +289,11 @@ function cardPedido(p){
 const muda=(id,status)=>updateDoc(doc(db,'pedidos',id),{status,atualizado:serverTimestamp()}).catch(()=>alert('Sem sinal agora. Tente de novo.'));
 const cancela=id=>{if(confirm('Cancelar este pedido?'))muda(id,'cancelado')};
 const alternaAberto=()=>setDoc(doc(db,'config','loja'),{aberto:!aberto}).catch(()=>alert('Sem sinal agora. Tente de novo.'));
+function zerarCaixa(){
+  if(!confirm('Zerar os valores de Pix, cartão e dinheiro? Os pedidos não são apagados.'))return;
+  zeroEm=Date.now();sv('zeroEm',zeroEm);desenhaPainel();
+}
+function desfazerZero(){zeroEm=0;sv('zeroEm',0);desenhaPainel()}
 function entrar(){
   if($('pin').value===ld('pin','1234')){liberado=true;bip(true);desenhaPainel()}
   else $('e-pin').textContent='Senha incorreta. Tente de novo.';
@@ -314,7 +323,7 @@ onSnapshot(doc(db,'config','loja'),s=>{
   desenhaPainel();
 },()=>{});
 
-Object.assign(window,{cur,cart,desenha,tg,col,addItem,mostraCarrinho,pagMudou,calcTroco,copiaPix,compartilhar,fazerPedido,zap,novoPedido,aba,entrar,trocaSenha,muda,cancela,alternaAberto});
+Object.assign(window,{cur,cart,desenha,tg,col,addItem,mostraCarrinho,pagMudou,calcTroco,copiaPix,compartilhar,fazerPedido,zap,novoPedido,aba,entrar,trocaSenha,muda,cancela,alternaAberto,zerarCaixa,desfazerZero});
 Object.defineProperty(window,'cur',{get:()=>cur,set:v=>{cur=v}});
 Object.defineProperty(window,'cart',{get:()=>cart,set:v=>{cart=v}});
 desenha();desenhaMeu();
